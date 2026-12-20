@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>بسته‌های محتوا</h1>
+
+<div class="stats">
+  <div class="stat"><b>{{ packs|length }}</b><span>بسته</span></div>
+  <div class="stat"><b>{{ total_cards }}</b><span>کارت مرور</span></div>
+  <div class="stat"><b class="ltr" style="font-size:14px">{{ generated_at[:16]|replace('T',' ') }}</b><span>آخرین انتشار</span></div>
+</div>
+
+<div class="card">
+  <h2>آپلود و انتشار</h2>
+  <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="file" name="files" accept=".xlsx" multiple required>
+    <p class="hint">
+      نام فایل = شناسه بسته (انگلیسی، مثل <code>math-7.xlsx</code>). آپلود فایل هم‌نام، همان بسته را به‌روزرسانی می‌کند.
+      اگر حتی یک خطا باشد هیچ تغییری منتشر نمی‌شود.
+      <a href="{{ url_for('template_file') }}">دانلود قالب اکسل</a>
+    </p>
+    <button class="btn">اعتبارسنجی و انتشار</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>بسته‌های منتشرشده</h2>
+  {% if packs %}
+  <div class="tw"><table>
+    <tr><th>شناسه</th><th>نسخه</th><th>کارت</th><th>پایه‌ها</th><th>درس‌ها</th><th>حجم</th><th></th></tr>
+    {% for p in packs %}
+    <tr>
+      <td class="ltr">{{ p.id }}</td><td>{{ p.version }}</td><td>{{ p.count }}</td>
+      <td>{{ p.grades|join('، ') }}</td><td>{{ p.subjects|join('، ') }}</td>
+      <td class="ltr">{{ (p.size/1024)|round(1) }} KB</td>
+      <td style="white-space:nowrap">
+        <a class="btn sec sm" href="{{ url_for('pack_download', pid=p.id) }}">اکسل</a>
+        <form class="inline" method="post" action="{{ url_for('pack_delete', pid=p.id) }}"
+              data-confirm="بسته «{{ p.id }}» حذف شود؟ از روی گوشی‌ها پاک نمی‌شود ولی دیگر دانلود نمی‌شود.">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button class="btn red sm">حذف</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}
+  <p class="hint">هنوز بسته‌ای منتشر نشده است. یک فایل اکسل آپلود کنید.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>آدرس‌ها برای اپ</h2>
+  <p class="hint">این آدرس را در <code>INDEX_URL</code> پروژه اندروید بگذارید:</p>
+  <code class="copy">{{ pub_url }}index.json</code>
+  <p class="hint">پیام‌های پاپ‌آپ هم از <code>{{ pub_url }}messages.json</code> خوانده می‌شود.</p>
+</div>
+
+{% if audit %}
+<div class="card">
+  <h2>آخرین فعالیت‌ها</h2>
+  <div class="tw"><table>
+    {% for t, ip, act, det in audit %}
+    <tr><td class="ltr">{{ t|replace('T',' ') }}</td><td class="ltr">{{ ip }}</td><td>{{ act }}</td><td class="ltr">{{ det }}</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+{% endif %}
+{% endblock %}

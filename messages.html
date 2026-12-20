@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}پیام‌ها · پنل مدیریت{% endblock %}
+{% block content %}
+<h1>پیام‌ها و پاپ‌آپ</h1>
+<p><a class="btn" href="{{ url_for('message_new') }}">+ پیام جدید</a></p>
+<p class="hint">پیام‌های فعال، هنگام باز شدن صفحه اصلی اپ به‌صورت پاپ‌آپ نشان داده می‌شوند (هر بار یک پیام).</p>
+
+<div class="card">
+{% if msgs %}
+<div class="tw"><table>
+  <tr><th>عنوان</th><th>پایه‌ها</th><th>بازه</th><th>نمایش</th><th>وضعیت</th><th></th></tr>
+  {% for m in msgs %}
+  <tr>
+    <td><b>{{ m.title }}</b>{% if m.button_url %}<div class="hint ltr">{{ m.button_url }}</div>{% endif %}</td>
+    <td>{{ m.grades|join('، ') if m.grades else 'همه' }}</td>
+    <td class="ltr">{{ m.starts or '—' }} → {{ m.ends or '—' }}</td>
+    <td>{{ 'یک بار' if m.show == 'once' else 'روزی یک بار' }}</td>
+    <td><span class="badge {{ m.status[0] }}">{{ m.status[1] }}</span></td>
+    <td style="white-space:nowrap">
+      <a class="btn sec sm" href="{{ url_for('message_edit', mid=m.id) }}">ویرایش</a>
+      <form class="inline" method="post" action="{{ url_for('message_toggle', mid=m.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="btn sec sm">{{ 'غیرفعال' if m.active else 'فعال‌سازی' }}</button>
+      </form>
+      <form class="inline" method="post" action="{{ url_for('message_delete', mid=m.id) }}" data-confirm="این پیام حذف شود؟">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="btn red sm">حذف</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<p class="hint">هنوز پیامی نساخته‌اید.</p>
+{% endif %}
+</div>
+{% endblock %}

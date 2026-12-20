@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ 'ویرایش پیام' if editing else 'پیام جدید' }}{% endblock %}
+{% block content %}
+<h1>{{ 'ویرایش پیام' if editing else 'پیام جدید' }}</h1>
+<form class="card" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+
+  <label for="t">عنوان</label>
+  <input id="t" type="text" name="title" maxlength="80" value="{{ m.title }}" required>
+
+  <label for="b">متن پیام</label>
+  <textarea id="b" name="body" maxlength="600" required>{{ m.body }}</textarea>
+
+  <div class="row">
+    <div>
+      <label for="bl">متن دکمه (اختیاری)</label>
+      <input id="bl" type="text" name="button_label" maxlength="30" value="{{ m.button_label }}" placeholder="مثلاً: ثبت‌نام در سایت" >
+    </div>
+    <div>
+      <label for="bu">آدرس دکمه (اختیاری، فقط https)</label>
+      <input id="bu" type="url" name="button_url" class="ltr" value="{{ m.button_url }}" placeholder="https://azdars.ir">
+    </div>
+  </div>
+  <p class="hint">اگر آدرس بگذارید، دکمه سایت را داخل اپ (Custom Tabs) باز می‌کند.</p>
+
+  <label>مخاطبان (پایه)</label>
+  <div class="chips">
+    {% for g in range(4, 13) %}
+    <label><input type="checkbox" name="grades" value="{{ g }}" {{ 'checked' if g in m.grades }}> پایه {{ g }}</label>
+    {% endfor %}
+  </div>
+  <p class="hint">هیچ‌کدام انتخاب نشود = همه پایه‌ها.</p>
+
+  <div class="row">
+    <div><label for="s">شروع نمایش</label><input id="s" type="date" name="starts" value="{{ m.starts or '' }}"></div>
+    <div><label for="e">پایان نمایش</label><input id="e" type="date" name="ends" value="{{ m.ends or '' }}"></div>
+  </div>
+
+  <label for="sh">تعداد دفعات نمایش به هر کاربر</label>
+  <select id="sh" name="show">
+    <option value="once" {{ 'selected' if m.show == 'once' }}>فقط یک بار</option>
+    <option value="daily" {{ 'selected' if m.show == 'daily' }}>روزی یک بار (تا پایان بازه)</option>
+  </select>
+
+  <label><input type="checkbox" name="active" value="1" {{ 'checked' if m.active }}> فعال باشد</label>
+  {% if editing %}<p class="hint">اگر عنوان، متن، دکمه یا تعداد دفعات نمایش را تغییر دهید، پیام دوباره برای همه کاربران نمایش داده می‌شود.</p>{% endif %}
+
+  <p><button class="btn">ذخیره و انتشار</button> <a class="btn sec" href="{{ url_for('messages') }}">انصراف</a></p>
+</form>
+{% endblock %}

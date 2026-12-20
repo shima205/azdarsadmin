@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}ورود · پنل مدیریت{% endblock %}
+{% block content %}
+<div class="card login">
+  <h1>ورود به پنل مدیریت</h1>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label for="p">رمز عبور</label>
+    <input id="p" type="password" name="password" autocomplete="current-password" autofocus required>
+    <p><button class="btn" style="width:100%">ورود</button></p>
+  </form>
+</div>
+{% endblock %}
